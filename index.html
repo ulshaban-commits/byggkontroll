@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Byggkontroll</title>
+<meta name="claude:search" content="Byggkontroll: a phone app for daily rounds on a building site. The foreman takes a photo, marks the fault, picks category, recipient and place, and sends it. Issue list, approval, and an office view with prepared e-mails and calls. Field inspection, snagging and defect tracker, similar to Dalux Field. White and orange, large buttons.">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Byggkontroll">
+<!--pwa--><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><!--/pwa-->
+<style>
+:root{color-scheme:light;--o:#E67E22;--ink:#1d2329;--mut:#5b6670;--line:#d5dade;--bg:#eef0f2;--miljo:#1b7f43;--kontroll:#b03024;--fs:#1f6fa8;--ata:#7d3c98}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;overscroll-behavior-y:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--fs);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:3px solid var(--o)}
+header .wrap{display:flex;align-items:center;gap:10px;height:58px}
+header svg.logo{width:42px;height:30px;fill:var(--o);flex:none}
+header .t{flex:1;line-height:1.2}
+header b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header small{color:var(--mut);font-size:13px}
+header small.off{color:var(--kontroll);font-weight:600}
+main{padding:14px 0 100px}
+nav{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav .wrap{display:flex;padding:0}
+nav button{flex:1;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;color:var(--mut);position:relative}
+nav button svg,.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+nav button[aria-current=page]{color:var(--ink);font-weight:700}
+nav button[aria-current=page]::before{content:"";position:absolute;top:0;left:24%;right:24%;height:3px;background:var(--o)}
+nav i{position:absolute;top:6px;left:calc(50% + 8px);min-width:20px;height:20px;border-radius:10px;background:var(--kontroll);color:#fff;font:700 12px/20px system-ui;text-align:center;padding:0 5px}
+.lab{font-weight:600;font-size:15px;margin:18px 0 8px;display:flex;justify-content:space-between;align-items:center}
+.lab button{color:var(--fs);font-size:14px;min-height:32px}
+.shots{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.shoot{background:var(--ink);color:#fff;border-radius:10px;height:112px;display:flex;align-items:center;justify-content:center;gap:12px;font-weight:700;font-size:18px;cursor:pointer}
+.shoot.alt{background:#fff;color:var(--ink);border:1px solid var(--line);font-size:15px;font-weight:600;flex-direction:column;gap:6px}
+.shoot .ic{width:32px;height:32px}
+.shoot input{position:absolute;opacity:0;width:1px;height:1px}
+.shoot:focus-within{outline:3px solid var(--fs);outline-offset:2px}
+.thumbs{display:flex;gap:8px;margin-top:8px}
+.thumbs button{width:32%;aspect-ratio:1;padding:0;border-radius:8px;overflow:hidden}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cats button{background:#fff;border:1px solid var(--line);border-radius:10px;height:54px;font-weight:600;display:flex;align-items:center;gap:10px;padding:0 12px;text-align:left;line-height:1.15}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.cats button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.cats button[aria-pressed=true] .dot{background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:#fff;border:1px solid var(--line);border-radius:22px;padding:0 15px}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chips.sm button{font-size:14px;min-height:38px;padding:0 12px;border-style:dashed}
+input[type=text],input[type=date],input[type=url],textarea,select{width:100%;border:1px solid #aab2b9;border-radius:10px;background:#fff;padding:12px;min-height:48px}
+textarea{min-height:92px;resize:vertical;margin-bottom:8px;display:block}
+.pri{background:var(--o);color:#1d1408;font-weight:700;border-radius:10px;min-height:56px;width:100%;font-size:17px;padding:0 16px}
+.pri:disabled{background:#cfd4d8;color:#59636c}
+.sec{background:#fff;border:1px solid #aab2b9;border-radius:10px;min-height:48px;padding:0 14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink)}
+.ok{background:var(--miljo);border-color:var(--miljo);color:#fff}
+.go{margin-top:20px}
+.err{color:var(--kontroll);font-weight:600;margin:8px 0 0}
+.list{background:#fff;border-radius:10px;overflow:hidden}
+.row{display:flex;gap:12px;width:100%;text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);align-items:flex-start}
+.row:last-child{border:0}
+.row .dot{margin-top:6px}
+.row .m{flex:1}
+.row b{display:block}
+.row p{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.meta{color:var(--mut);font-size:14px}
+.meta span{white-space:nowrap}
+.late{color:var(--kontroll);font-weight:700}
+.st{font-size:13px;font-weight:600;border-radius:6px;padding:3px 7px;white-space:nowrap}
+.st.a{background:#ffd9d6;color:#8a1c12}.st.b{background:#ffe3c2;color:#7a3d00}.st.c{background:#cdebd6;color:#0f5a2c}.st.d{background:#e1e5e8}
+.filt{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 10px;margin:0 -16px;scrollbar-width:none}
+.filt button{flex:none;background:#fff;border:1px solid var(--line);border-radius:22px;padding:0 14px}
+.filt button[aria-pressed=true]{background:var(--ink);color:#fff}
+.empty{padding:36px 20px;text-align:center;color:var(--mut)}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-radius:10px}
+.nums button{padding:10px;text-align:center;font-size:14px;color:var(--mut)}
+.nums strong{display:block;font-size:30px;line-height:1.1;color:var(--ink)}
+.nums .hot strong{color:var(--kontroll)}
+h2{font-size:20px;margin:24px 0 10px}
+.per{background:#fff;border-radius:10px;padding:14px;margin-bottom:10px}
+.per h3{font-size:18px}
+.per ul{margin:8px 0 12px;padding-left:20px}
+.per li button{vertical-align:top;min-height:32px;text-align:left;padding:2px 0}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts>*{flex:1 1 90px}
+dialog{border:0;padding:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;background:var(--bg);color:var(--ink)}
+dialog .top{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:2}
+dialog .top .wrap{display:flex;align-items:center;gap:8px;height:58px}
+dialog .top h2{flex:1;margin:0;font-size:18px}
+dialog .in{padding:16px 16px 40px}
+.pics{display:grid;gap:8px;margin-bottom:12px}
+.pics img{width:100%;border-radius:10px;display:block}
+.pics div{height:160px;border-radius:10px;background:#d9dee2;display:grid;place-items:center;color:var(--mut)}
+dl{margin:0 0 16px;background:#fff;border-radius:10px;padding:4px 14px}
+dl div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}dl div:last-child{border:0}
+dt{color:var(--mut);width:104px;flex:none}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.full{font-size:18px;margin-bottom:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+#draw{background:#14181c;color:#fff;overflow:hidden}
+#draw[open]{display:flex;flex-direction:column}
+#draw .area{flex:1;display:grid;place-items:center;padding:8px;min-height:0}
+#draw canvas{max-width:100%;max-height:100%;touch-action:none;border-radius:4px}
+#draw .bar{display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+#draw .bar button{flex:1}
+#draw p{text-align:center;padding:12px 16px 0}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);pointer-events:none;background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;z-index:9;width:max-content;max-width:88vw;font-weight:600}
+#login{min-height:100%;background:#fff;display:grid;align-content:center;padding:32px 0}
+#login .logo{width:104px;height:74px;fill:var(--o)}
+#login h1{font-size:34px;line-height:1.1;margin:14px 0 6px}
+#login form{margin:24px 0 12px}
+#login .sec{width:100%}
+#code{font-size:22px;letter-spacing:2px;text-transform:uppercase}
+.sign{color:var(--mut);font-size:14px;margin-top:28px}
+.demo{background:var(--ink);color:#fff;text-align:center;font-size:14px;padding:6px 12px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg hidden style="display:none"><symbol id="h2" viewBox="5 5 130 90"><path d="M10,10 L30,10 L30,40 L50,40 L50,10 L70,10 L70,90 L50,90 L50,60 L30,60 L30,90 L10,90 Z"/><path d="M85,10 L130,10 L130,50 L105,50 L105,70 L130,70 L130,90 L85,90 L85,50 L110,50 L110,30 L85,30 Z"/></symbol><symbol id="neutral" viewBox="0 0 130 90"><path fill-rule="evenodd" d="M20 0h90v90H20zM56 66l40-40-9-9-31 31-13-13-9 9z"/></symbol></svg>
+
+<section id="login" hidden><div class="wrap">
+  <svg class="logo"><use href="#h2"/></svg>
+  <h1>Byggkontroll</h1><p class="meta" id="firm"></p>
+  <form id="loginForm">
+    <div id="srvBox"><label class="lab" for="srv">Serveradress</label><input type="url" id="srv" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></div>
+    <label class="lab" for="code">Inloggningskod</label>
+    <input type="text" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX">
+    <p class="err" id="loginErr" role="alert"></p>
+    <button class="pri go" id="loginBtn">Logga in</button>
+  </form>
+  <button class="sec" id="demoBtn">Prova med exempeldata</button>
+  <p class="sign">Koden får du av platschefen. Den gäller en gång, på en telefon.<br><span id="author"></span></p>
+</div></section>
+
+<div id="shell" hidden>
+  <div class="demo" id="demoBar" hidden>Exempeldata. Inget skickas på riktigt.</div>
+  <header><div class="wrap"><svg class="logo"><use href="#h2"/></svg><div class="t"><b id="pname"></b><small id="sync"></small></div>
+    <button id="setBtn" aria-label="Inställningar"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div></header>
+  <main><div class="wrap">
+    <section id="v-rond">
+      <div class="shots">
+        <label class="shoot"><input type="file" id="cam" accept="image/*" capture="environment"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Ta bild</label>
+        <label class="shoot alt"><input type="file" id="gal" accept="image/*"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 5 5 3-3 5 5"/></svg>Galleri</label>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+      <div class="lab">Kategori</div><div class="cats" id="cats"></div>
+      <div class="lab"><span>Mottagare</span><button id="allC" aria-pressed="false">Visa alla</button></div><div class="chips" id="tos"></div>
+      <label class="lab" for="place">Plats</label><input type="text" id="place" list="places" placeholder="Hus, plan, lägenhet" autocomplete="off"><datalist id="places"></datalist>
+      <label class="lab" for="text">Beskrivning</label><textarea id="text" placeholder="Vad är fel, vad ska göras?"></textarea>
+      <div class="chips sm" id="phr"></div>
+      <div class="lab">Klart senast</div><div class="chips" id="dues"></div>
+      <button class="pri go" id="send">Skicka</button>
+    </section>
+    <section id="v-lista" hidden><div class="filt" id="filt"></div><div id="rows"></div></section>
+    <section id="v-kontor" hidden></section>
+  </div></main>
+  <nav><div class="wrap">
+    <button data-v="rond"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ny punkt<i id="nQ" hidden></i></button>
+    <button data-v="lista"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Ärenden</button>
+    <button data-v="kontor"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Kontor<i id="nK" hidden></i></button>
+  </div></nav>
+</div>
+
+<dialog id="dlg"><div class="top"><div class="wrap"><h2 id="dT"></h2><button class="sec" id="dX">Stäng</button></div></div><div class="wrap in" id="dB"></div></dialog>
+<dialog id="draw" aria-label="Markera på bilden"><p>Rita med fingret runt felet</p><div class="area"><canvas id="cv"></canvas></div>
+  <div class="bar"><button class="sec" id="drDel">Ta bort</button><button class="sec" id="drUndo">Ångra</button><button class="pri" id="drOk">Klar</button></div></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="config.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const CATS = { miljo: ['Arb. miljö', ['UE'], 'Arbetsmiljö'], kontroll: ['Kontroll / Reklam', ['H2', 'LEV'], 'Kontroll/Reklamation'], fs: ['FS Fråga', ['H2', 'BEST'], 'Frågor (FS)'], ata: ['ÄTA', ['H2', 'BEST'], 'ÄTA'] };
+const OPEN = 'Öppen', DONE = 'Åtgärdad', OK = 'Godkänd';
+const p2 = n => String(n).padStart(2, '0');
+const day = (n = 0) => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+const now = () => { const d = new Date(); return day() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+const uid = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+const LS = { get(k) { try { return JSON.parse(localStorage.getItem('bk_' + k)); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem('bk_' + k) : localStorage.setItem('bk_' + k, JSON.stringify(v)); } catch {} } };
+
+/* ---- lagring i telefonen: kö och utkast överlever att appen stängs ---- */
+const mem = { q: new Map(), d: new Map() };
+let dbp;
+const db = () => dbp ||= new Promise((ok, no) => { const r = indexedDB.open('byggkontroll', 1); r.onupgradeneeded = () => { r.result.createObjectStore('q', { keyPath: 'uuid' }); r.result.createObjectStore('d', { keyPath: 'uuid' }); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const tx = async (s, m, f) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction(s, m), r = f(t.objectStore(s)); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => no(t.error); }); };
+const store = {
+  async all(s) { if (demo) return [...mem[s].values()]; return tx(s, 'readonly', o => o.getAll()); },
+  async put(s, v) { if (demo) return mem[s].set(v.uuid, v); await tx(s, 'readwrite', o => o.put(v)); },
+  async del(s, k) { if (demo) return mem[s].delete(k); await tx(s, 'readwrite', o => o.delete(k)); },
+  async clear(s) { if (demo) return mem[s].clear(); await tx(s, 'readwrite', o => o.clear()); }
+};
+
+let demo = false, S = { contacts: [], places: [], phrases: [], issues: [], projects: [] }, Q = [], tab = 'rond', filter = 'open', allC = false, busy = false, netErr = '';
+const blank = () => ({ cat: 'miljo', to: '', place: '', text: '', due: '', dueN: 1, photos: [] });
+let D = blank();
+const CFG = window.BK_CONFIG || {}, FIRM = CFG.company ?? 'Hanssons Hus AB', AUTHOR = CFG.author ?? '© 2026 Slava';
+$('firm').textContent = FIRM; $('author').textContent = AUTHOR;
+if (CFG.logo === '') document.querySelectorAll('svg.logo use').forEach(u => u.setAttribute('href', '#neutral'));
+else if (CFG.logo && CFG.logo !== 'h2') document.querySelectorAll('svg.logo').forEach(v => { const i = new Image(); i.src = CFG.logo; i.alt = FIRM; i.style.cssText = 'height:' + (v.closest('header') ? 32 : 74) + 'px;max-width:50%;object-fit:contain'; v.replaceWith(i); });
+const apiUrl = () => (window.BK_CONFIG && BK_CONFIG.api) || LS.get('api') || '';
+
+async function api(a, data = {}) {
+  if (demo) return demoApi(a, data);
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 90000);
+  let j;
+  try {
+    const r = await fetch(apiUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ a, t: LS.get('token'), project: S.project, ...data }), signal: c.signal });
+    j = await r.json();
+  } catch { const e = new Error('Ingen kontakt med servern.'); e.net = true; throw e; } finally { clearTimeout(t); }
+  if (!j.ok) { const e = new Error(j.msg); e.code = j.code; if (j.code === 'auth') { LS.set('token', null); showLogin(j.msg); } throw e; }
+  return j;
+}
+
+/* ---- synk ---- */
+async function flush() {
+  if (busy || !Q.length) return;
+  busy = true; head();
+  try {
+    for (const q of [...Q]) {
+      if (q.bad) continue;
+      try { const r = await api('create', q); await store.del('q', q.uuid); Q = Q.filter(x => x !== q); upsert(r.issue); netErr = ''; }
+      catch (e) {
+        if (e.code === 'bad' || e.code === 'archived') { q.bad = e.message; await store.put('q', q); }
+        else { netErr = e.message; break; }
+      }
+    }
+  } finally { busy = false; render(); }
+}
+async function refresh() {
+  try { const r = await api('boot'); S = { ...S, project: undefined, issues: [], contacts: [], places: [], phrases: [], ...r }; netErr = ''; if (!demo) LS.set('cache', S); }
+  catch (e) { netErr = e.message; }
+  render();
+}
+const syncAll = async () => { await flush(); await refresh(); };
+function upsert(i) { if (!i || i.nr.slice(0, i.nr.lastIndexOf('-')) !== S.project) return; const n = S.issues.findIndex(x => x.nr === i.nr); n < 0 ? S.issues.push(i) : S.issues[n] = i; if (!demo) LS.set('cache', S); }
+
+/* ---- rita ---- */
+function toast(t) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 3200); }
+function head() {
+  const p = S.projects.find(x => x.nr === S.project), s = $('sync'), off = !navigator.onLine && !demo;
+  $('pname').textContent = p ? p.nr + ' ' + p.name : 'Inget aktivt projekt';
+  s.className = off || netErr ? 'off' : '';
+  s.textContent = busy ? 'Skickar ' + Q.length + '…' : off ? 'Offline, ' + Q.length + ' väntar i telefonen' : netErr ? netErr : Q.length ? Q.length + ' väntar på att skickas' : 'Allt är skickat, ' + (S.user || '');
+  $('nQ').hidden = !Q.length; $('nQ').textContent = Q.length;
+  const k = office(), n = k.per.length + k.wait.length; $('nK').hidden = !n || S.role !== 'CHEF'; $('nK').textContent = n;
+}
+const press = (l, on, val, extra = '') => `<button type="button" data-k="${esc(val)}" aria-pressed="${on}" ${extra}>${l}</button>`;
+function rond() {
+  $('cats').innerHTML = Object.entries(CATS).map(([k, c]) => press(`<span class="dot"></span>${c[0]}`, D.cat === k, k, `style="--c:var(--${k})"`)).join('');
+  const own = S.contacts.filter(c => CATS[D.cat][1].includes(c.type)), l = allC || !own.length ? S.contacts : own;
+  if (D.to && !l.some(c => c.name === D.to)) D.to = '';
+  $('tos').innerHTML = l.map(c => press(esc(c.name), D.to === c.name, c.name)).join('') || '<p class="meta">Inga kontakter ännu. Lägg till dem i fliken Kontakter i kalkylarket.</p>';
+  $('allC').setAttribute('aria-pressed', allC); $('allC').textContent = allC ? 'Visa färre' : 'Visa alla';
+  $('places').innerHTML = S.places.map(x => `<option value="${esc(x)}">`).join('');
+  $('phr').innerHTML = S.phrases.filter(x => x.cat === D.cat).map(x => press(esc(x.text), false, x.text)).join('');
+  $('dues').innerHTML = [['Idag', 0], ['Imorgon', 1], ['3 dagar', 3], ['1 vecka', 7], ['Inget datum', -1]].map(([l, n]) => press(l, D.dueN === n, n)).join('');
+  $('thumbs').innerHTML = D.photos.map((b, i) => `<button data-i="${i}" aria-label="Ändra bild ${i + 1}"><img alt="" src="data:image/jpeg;base64,${b}"></button>`).join('');
+  if ($('text').value !== D.text) $('text').value = D.text;
+  if ($('place').value !== D.place) $('place').value = D.place;
+  gate();
+}
+function gate() {
+  const miss = !S.project ? 'Inget aktivt projekt' : !D.photos.length && !D.text.trim() ? 'Ta en bild eller skriv text' : !D.to ? 'Välj mottagare' : '';
+  $('send').disabled = !!miss; $('send').textContent = miss || 'Skicka till ' + D.to;
+}
+const late = i => i.status === OPEN && i.due && i.due < day();
+const stat = i => i.pending ? ['d', i.bad ? 'Fel' : 'Väntar'] : i.status === OPEN ? ['a', 'Öppen'] : i.status === DONE ? ['b', 'Åtgärdad'] : ['c', 'Godkänd'];
+const rowH = i => { const s = stat(i); return `<button class="row" ${i.pending ? `data-q="${i.uuid}"` : `data-nr="${esc(i.nr)}"`} style="--c:var(--${i.cat})"><span class="dot"></span><span class="m"><b>${esc(i.to || 'Ingen mottagare')}</b><p>${esc(i.text || 'Bild utan text')}</p><span class="meta">${esc([i.nr, i.place].filter(Boolean).join(', '))}${i.due && i.status !== OK ? ` <span class="${late(i) ? 'late' : ''}">Senast ${esc(i.due.slice(5))}</span>` : ''}</span></span><span class="st ${s[0]}">${s[1]}</span></button>`; };
+const F = { open: ['Öppna', i => i.status !== OK], late: ['Försenade', late], miljo: ['Arb. miljö', i => i.cat === 'miljo'], kontroll: ['Kontroll', i => i.cat === 'kontroll'], fsata: ['FS / ÄTA', i => i.cat === 'fs' || i.cat === 'ata'], ok: ['Godkända', i => i.status === OK] };
+function lista() {
+  $('filt').innerHTML = Object.entries(F).map(([k, f]) => press(f[0], filter === k, k)).join('');
+  const all = [...Q.filter(q => q.project === S.project).map(q => ({ ...q, pending: 1, status: OPEN, nr: '' })).reverse(), ...[...S.issues].sort((a, b) => b.nr.localeCompare(a.nr, 'sv', { numeric: true }))].filter(F[filter][1]);
+  $('rows').innerHTML = all.length ? `<div class="list">${all.map(rowH).join('')}</div>` : '<p class="empty">Inget här just nu.</p>';
+}
+function office() {
+  const m = new Map();
+  S.issues.filter(i => i.status === OPEN && !i.contacted && i.to).forEach(i => m.set(i.to, [...(m.get(i.to) || []), i]));
+  return { per: [...m].map(([to, l]) => ({ to, l, c: S.contacts.find(c => c.name === to) || {} })), wait: S.issues.filter(i => i.status === DONE), late: S.issues.filter(late) };
+}
+const tel = s => String(s || '').replace(/[^\d+]/g, '');
+function kontor() {
+  const v = $('v-kontor');
+  if (S.role !== 'CHEF') { v.innerHTML = '<p class="empty">Kontorsvyn är för platschefen.</p>'; return; }
+  const o = office(), open = S.issues.filter(i => i.status === OPEN).length;
+  v.innerHTML = `<div class="nums"><button data-f="open"><strong>${open}</strong>Öppna</button><button data-f="late" class="${o.late.length ? 'hot' : ''}"><strong>${o.late.length}</strong>Försenade</button><button data-f="open"><strong>${o.wait.length}</strong>Att godkänna</button></div>
+  <h2>Mejla eller ring</h2>${o.per.map(({ to, l, c }) => `<div class="per"><h3>${esc(to)}</h3><p class="meta">${esc([c.company, c.phone, c.email].filter(Boolean).join(', ') || 'Telefon och e-post saknas i Kontakter')}</p><ul>${l.map(i => `<li><button data-nr="${esc(i.nr)}">${esc(i.text || 'Bild utan text')}${i.place ? ` <span class="meta">${esc(i.place)}</span>` : ''}</button></li>`).join('')}</ul><div class="acts"><button class="sec" data-mail="${esc(to)}" ${c.email ? '' : 'disabled'}>Mejla</button>${tel(c.phone) ? `<a class="sec" href="tel:${tel(c.phone)}">Ring</a>` : ''}<button class="sec" data-called="${esc(to)}">Pratat</button></div></div>`).join('') || '<p class="per">Alla är kontaktade.</p>'}
+  <h2>Godkänn åtgärdat</h2>${o.wait.length ? `<div class="list">${o.wait.map(rowH).join('')}</div>` : '<p class="per">Inget väntar på dig.</p>'}`;
+}
+function render() {
+  head();
+  ['rond', 'lista', 'kontor'].forEach(t => $('v-' + t).hidden = t !== tab);
+  document.querySelectorAll('nav button').forEach(b => b.dataset.v === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  ({ rond, lista, kontor })[tab]();
+}
+function go(t) { tab = t; render(); scrollTo(0, 0); }
+
+/* ---- dialog ---- */
+function open(title, html) { $('dT').textContent = title; $('dB').innerHTML = html; if (!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop = 0; }
+const close = () => $('dlg').close();
+$('dX').onclick = close;
+async function act(btn, fn) { btn.disabled = true; try { await fn(); } catch (e) { toast(e.message); btn.disabled = false; } }
+function detail(nr) {
+  const i = S.issues.find(x => x.nr === nr); if (!i) return;
+  const d = [['Status', i.status + (i.doneBy ? ' av ' + i.doneBy : '')], ['Kategori', CATS[i.cat][2]], ['Mottagare', i.to], ['Plats', i.place], ['Senast', i.due], ['Skapad', i.created + ', ' + i.by], ['Kontaktad', i.contacted], ['Svar', i.reply], ['Telegram', i.tg ? 'Skickat' : '']].filter(x => x[1]);
+  const box = (n, a) => Array.from({ length: n }, (_, k) => `<div data-pic="${a}-${k}">Hämtar bild…</div>`).join('');
+  open(i.nr, `<p class="full">${esc(i.text)}</p><div class="pics">${box(i.photos, 0)}</div>${i.after ? `<h2>Efter åtgärd</h2><div class="pics">${box(i.after, 1)}</div>` : ''}<dl>${d.map(x => `<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl><div class="acts" id="acts"></div>`);
+  const btns = [];
+  if (i.status === OPEN) btns.push([DONE, 'Markera åtgärdad', '']);
+  if (i.status !== OK && S.role === 'CHEF') btns.push([OK, 'Godkänn', 'ok']);
+  if (i.status !== OPEN && S.role === 'CHEF') btns.push([OPEN, 'Öppna igen', '']);
+  btns.forEach(([st, l, c]) => { const b = document.createElement('button'); b.className = 'sec ' + c; b.textContent = l; b.onclick = () => act(b, async () => { const r = await api('status', { nr, status: st }); upsert(r.issue); close(); render(); toast(nr + ': ' + st.toLowerCase()); }); $('acts').append(b); });
+  $('dB').querySelectorAll('[data-pic]').forEach(async el => {
+    const [a, n] = el.dataset.pic.split('-').map(Number);
+    try { const r = await api('photo', { nr, n, after: !!a }); const im = new Image(); im.alt = 'Bild till ' + nr; im.src = r.src || 'data:image/jpeg;base64,' + r.b64; el.replaceWith(im); } catch { el.textContent = 'Bilden kunde inte hämtas.'; }
+  });
+}
+function queued(uuid) {
+  const q = Q.find(x => x.uuid === uuid); if (!q) return;
+  open('Väntar i telefonen', `<p class="full">${esc(q.text)}</p><div class="pics">${q.photos.map(b => `<img alt="" src="data:image/jpeg;base64,${b}">`).join('')}</div>${q.bad ? `<p class="err">${esc(q.bad)}</p>` : '<p class="meta">Skickas automatiskt när det finns täckning och appen är öppen.</p>'}<div class="acts go"><button class="sec" id="qTry">Försök nu</button><button class="sec" id="qDel">Ta bort</button></div>`);
+  $('qTry').onclick = () => { delete q.bad; close(); flush(); };
+  let sure = 0; $('qDel').onclick = async () => { if (!sure++) return $('qDel').textContent = 'Tryck igen för att ta bort'; await store.del('q', uuid); Q = Q.filter(x => x !== q); close(); render(); };
+}
+function mail(to) {
+  const g = office().per.find(x => x.to === to); if (!g) return;
+  const p = S.projects.find(x => x.nr === S.project), name = p.nr + ' ' + p.name, pics = g.l.reduce((n, i) => n + i.photos, 0);
+  const body = 'Hej,\n\nVid rond på ' + name + ' noterades följande:\n' + Object.keys(CATS).map(k => { const l = g.l.filter(i => i.cat === k); return l.length ? '\n' + CATS[k][2] + '\n' + l.map(i => '- ' + i.nr + (i.place ? ', ' + i.place : '') + ': ' + (i.text || 'se bild') + (i.due ? ' (senast ' + i.due + ')' : '')).join('\n') + '\n' : ''; }).join('') + '\nSvara gärna när det är klart, helst med en bild.\n\nMed vänlig hälsning\n' + S.user;
+  open('Mejl till ' + to, `<p class="meta">${esc(g.c.email)}, ${pics === 1 ? '1 bild bifogas' : pics + ' bilder bifogas'}</p><label class="lab" for="mS">Ämne</label><input type="text" id="mS"><label class="lab" for="mB">Text</label><textarea id="mB" style="min-height:300px"></textarea><button class="pri" id="mGo">Skicka mejl</button><p class="go"><a class="sec" id="mApp" style="width:100%">Öppna i min mejlapp (utan bilder)</a></p>`);
+  $('mS').value = name + ': ' + (g.l.length === 1 ? '1 punkt' : g.l.length + ' punkter'); $('mB').value = body;
+  const rid = uid(), nrs = g.l.map(i => i.nr);
+  $('mGo').onclick = () => act($('mGo'), async () => { const r = await api('mail', { to, nrs, rid, subject: $('mS').value, body: $('mB').value }); mark(r); close(); toast('Mejl skickat till ' + to); });
+  $('mApp').onclick = () => $('mApp').href = 'mailto:' + encodeURIComponent(g.c.email) + '?subject=' + encodeURIComponent($('mS').value) + '&body=' + encodeURIComponent($('mB').value);
+}
+function mark(r) { S.issues.forEach(i => { if (r.nrs.includes(i.nr)) i.contacted = r.contacted; }); if (!demo) LS.set('cache', S); render(); }
+function settings() {
+  open('Inställningar', `<label class="lab" for="sP">Projekt</label><select id="sP">${S.projects.map(p => `<option value="${esc(p.nr)}" ${p.nr === S.project ? 'selected' : ''}>${esc(p.nr + ' ' + p.name)}</option>`).join('')}</select><dl class="go"><div><dt>Inloggad</dt><dd>${esc(S.user)}</dd></div><div><dt>I kö</dt><dd>${Q.length}</dd></div></dl><div class="acts"><button class="sec" id="sR">Uppdatera nu</button><button class="sec" id="sO">${demo ? 'Avsluta exemplet' : 'Logga ut'}</button></div><p class="err" id="sE"></p><p class="sign">${esc(FIRM)}<br>${esc(AUTHOR)}</p>`);
+  $('sP').onchange = async () => { S.project = $('sP').value; D.to = ''; close(); toast('Hämtar projektet…'); await refresh(); };
+  $('sR').onclick = () => { close(); syncAll(); };
+  let sure = 0;
+  $('sO').onclick = async () => {
+    if (demo) { demo = false; mem.q.clear(); mem.d.clear(); Q = []; D = blank(); S = { contacts: [], places: [], phrases: [], issues: [], projects: [] }; close(); return start(); }
+    if (Q.length && !sure++) return $('sE').textContent = Q.length + ' punkter är inte skickade och försvinner. Tryck Logga ut igen om du ändå vill.';
+    try { await api('logout'); } catch {}
+    LS.set('token', null); LS.set('cache', null); LS.set('draft', null); await store.clear('q'); await store.clear('d'); Q = []; D = blank(); close(); showLogin('');
+  };
+}
+
+/* ---- bild ---- */
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const im = new Image(); im.src = url; await im.decode();
+    const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c;
+  } finally { URL.revokeObjectURL(url); }
+}
+let base, lines = [], editing = -1;
+const cv = $('cv');
+function paint() {
+  const g = cv.getContext('2d'); g.drawImage(base, 0, 0);
+  g.strokeStyle = '#ff2418'; g.lineWidth = Math.max(cv.width, cv.height) / 130; g.lineCap = g.lineJoin = 'round';
+  lines.forEach(l => { g.beginPath(); l.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); });
+}
+function annotate(c, idx) { base = c; lines = []; editing = idx; cv.width = c.width; cv.height = c.height; paint(); $('draw').showModal(); }
+const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); lines.push([pt(e)]); };
+cv.onpointermove = e => { if (cv.hasPointerCapture(e.pointerId)) { lines.at(-1).push(pt(e)); paint(); } };
+$('drUndo').onclick = () => { lines.pop(); paint(); };
+const keep = async () => { const b = cv.toDataURL('image/jpeg', .8).split(',')[1]; if (editing < 0) D.photos.push(b); else D.photos[editing] = b; $('draw').close(); await saveDraft(true); render(); };
+$('drOk').onclick = keep;
+$('draw').oncancel = e => { e.preventDefault(); keep(); };
+$('drDel').onclick = async () => { if (editing >= 0) D.photos.splice(editing, 1); $('draw').close(); await saveDraft(true); render(); };
+const pick = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (D.photos.length >= 3) return toast('Högst tre bilder per punkt.');
+  try { annotate(await shrink(f), -1); } catch { toast('Bilden kunde inte läsas. Prova en ny.'); }
+};
+$('cam').onchange = $('gal').onchange = pick;
+$('thumbs').onclick = async e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i, r = await fetch('data:image/jpeg;base64,' + D.photos[i]).then(r => r.blob()).catch(() => null); const im = new Image(); im.src = r ? URL.createObjectURL(r) : 'data:image/jpeg;base64,' + D.photos[i]; await im.decode(); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); annotate(c, i); };
+
+/* ---- ny punkt ---- */
+async function saveDraft(pics) { if (demo) return; const { photos, ...r } = D; LS.set('draft', r); if (pics) try { await store.put('d', { uuid: 'draft', photos }); } catch {} }
+$('cats').onclick = e => { const b = e.target.closest('button'); if (b) { D.cat = b.dataset.k; D.to = ''; allC = false; saveDraft(); rond(); } };
+$('tos').onclick = e => { const b = e.target.closest('button'); if (b) { D.to = b.dataset.k; saveDraft(); rond(); } };
+$('allC').onclick = () => { allC = !allC; rond(); };
+$('phr').onclick = e => { const b = e.target.closest('button'); if (b) { D.text = (D.text.trim() ? D.text.trim() + '. ' : '') + b.dataset.k; saveDraft(); rond(); } };
+$('dues').onclick = e => { const b = e.target.closest('button'); if (b) { D.dueN = +b.dataset.k; saveDraft(); rond(); } };
+$('text').oninput = e => { D.text = e.target.value; saveDraft(); gate(); };
+$('place').oninput = e => { D.place = e.target.value; saveDraft(); };
+$('send').onclick = async () => {
+  $('send').disabled = true;
+  const q = { uuid: uid(), project: S.project, created: now(), cat: D.cat, to: D.to, place: D.place.trim(), text: D.text.trim(), due: D.dueN < 0 ? '' : day(D.dueN), photos: D.photos };
+  try { await store.put('q', q); } catch { toast('Telefonens minne är fullt. Punkten sparades inte.'); return gate(); }
+  Q.push(q); D = { ...D, text: '', photos: [] }; await saveDraft(true);   // kategori, mottagare och plats ligger kvar till nästa punkt
+  toast('Sparad. ' + (navigator.onLine || demo ? 'Skickas nu.' : 'Skickas när du har täckning.')); render(); scrollTo(0, 0); flush();
+};
+
+document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); };
+$('setBtn').onclick = settings;
+$('filt').onclick = e => { const b = e.target.closest('button'); if (b) { filter = b.dataset.k; lista(); } };
+$('rows').onclick = e => { const b = e.target.closest('.row'); if (b) b.dataset.q ? queued(b.dataset.q) : detail(b.dataset.nr); };
+$('v-kontor').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.f) { filter = d.f; go('lista'); } else if (d.nr) detail(d.nr); else if (d.mail) mail(d.mail);
+  else if (d.called) act(b, async () => { const g = office().per.find(x => x.to === d.called); mark(await api('called', { to: d.called, nrs: g.l.map(i => i.nr) })); toast(d.called + ' är avklarad.'); });
+};
+
+/* ---- start ---- */
+function showLogin(msg) { $('shell').hidden = true; if ($('dlg').open) close(); $('login').hidden = false; $('srvBox').hidden = !!(window.BK_CONFIG && BK_CONFIG.api); $('srv').value = LS.get('api') || ''; $('loginErr').textContent = msg || ''; }
+$('loginForm').onsubmit = async e => {
+  e.preventDefault(); const b = $('loginBtn'); $('loginErr').textContent = '';
+  if (!apiUrl() || !$('srvBox').hidden) {
+    const u = $('srv').value.trim(); if (!/^https:\/\/script\.google\.com\/\S+\/exec$/.test(u) && !window.BK_TEST) return $('loginErr').textContent = 'Serveradressen ska börja med https://script.google.com och sluta med /exec.';
+    LS.set('api', u);
+  }
+  b.disabled = true; b.textContent = 'Loggar in…';
+  try { const ua = navigator.userAgent, r = await api('login', { code: $('code').value, device: /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : 'Dator' }); LS.set('token', r.token); $('code').value = ''; await start(); }
+  catch (x) { $('loginErr').textContent = x.message; } finally { b.disabled = false; b.textContent = 'Logga in'; }
+};
+$('demoBtn').onclick = () => { demo = true; start(); };
+async function start() {
+  if (!demo && !LS.get('token')) return showLogin('');
+  $('login').hidden = true; $('shell').hidden = false; $('demoBar').hidden = !demo; tab = 'rond';
+  if (!demo) {
+    S = LS.get('cache') || S; D = { ...blank(), ...LS.get('draft') };
+    try { Q = await store.all('q'); D.photos = ((await store.all('d'))[0] || {}).photos || []; } catch { toast('Telefonen tillåter inte lagring. Använd inte privat läge.'); }
+    navigator.storage?.persist?.().catch(() => {});
+  }
+  render(); await syncAll();
+}
+addEventListener('online', () => { if (LS.get('token')) syncAll(); }); addEventListener('offline', () => head());
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !demo && LS.get('token')) syncAll(); });
+setInterval(() => { if (!document.hidden && !demo && LS.get('token')) Q.length ? flush() : tab !== 'rond' && !$('dlg').open && refresh(); }, 60000);
+
+/* ---- exempeldata ---- */
+let X;
+function demoApi(a, q) {
+  if (!X) {
+    const pic = (bg, f) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"><rect width="400" height="260" fill="${bg}"/>${f}</svg>`);
+    const floor = '<path d="M0 190h400v70H0z" fill="#8a7a68"/>', ring = '<ellipse cx="205" cy="165" rx="92" ry="58" fill="none" stroke="#ff2418" stroke-width="6"/>';
+    X = { pics: { '37010-001': pic('#c9cdd0', floor + '<path d="M130 190l30-45 40 20 25-30 45 55z" fill="#6b4f35"/><path d="M150 180l110-30M170 188l70-50" stroke="#c49a6c" stroke-width="9"/>' + ring), '37010-003': pic('#dfe3e5', floor + '<path d="M130 90h150v100H130z" fill="#a9c7d9" stroke="#fff" stroke-width="12"/><path d="M205 165l-40-40m40 40l45-28m-45 28l10 24m-10-24l-38 14" stroke="#fff" stroke-width="3"/>' + ring) },
+      issues: [
+        ['001', 'miljo', 'UE_Snick', 'Hus A, plan 2', 'Städa spill och virke i korridoren', 0, OPEN], ['002', 'miljo', 'UE_EL', 'Hus A, plan 3', 'Kabelvinda blockerar utrymningsväg', -1, OPEN],
+        ['003', 'kontroll', 'Beijer', 'Lgh 1204', 'Fönsterglas sprucket vid leverans', 3, OPEN], ['004', 'miljo', 'UE_Målare', 'Trapphus B', 'Skyddsräcke saknas vid schakt', 0, DONE],
+        ['005', 'fs', 'H2_AL', 'Hus B, plan 1', 'Vilken brandklass gäller för dörr D12?', 2, OPEN], ['006', 'ata', 'H2_AL', 'Källare', 'Extra håltagning för ventilation', -9, OK]
+      ].map(([n, cat, to, place, text, d, status]) => ({ nr: '37010-' + n, uuid: 'x' + n, created: day(-1) + ' 08:1' + n[2], by: 'H2_SL', cat, to, place, text, due: day(d), status, doneBy: status === OPEN ? '' : to, approved: status === OK ? day() : '', contacted: '', reply: n === '005' ? 'H2_AL: Kollar med konstruktören' : '', photos: n === '001' || n === '003' ? 1 : 0, after: 0, tg: true })) };
+  }
+  const f = nr => X.issues.find(i => i.nr === nr);
+  const R = {
+    boot: () => ({ user: 'H2_SL', role: 'CHEF', project: '37010', projects: [{ nr: '37010', name: 'BRF Fredman' }], issues: X.issues.map(i => ({ ...i })), places: ['Hus A, plan 1', 'Hus A, plan 2', 'Hus A, plan 3', 'Hus B, plan 1', 'Trapphus B', 'Källare'],
+      contacts: [['H2_SL', 'H2'], ['H2_AL', 'H2'], ['UE_Snick', 'UE'], ['UE_EL', 'UE'], ['UE_VVS', 'UE'], ['UE_Vent', 'UE'], ['UE_Målare', 'UE'], ['Beijer', 'LEV']].map(([name, type]) => ({ name, type, company: '', email: name.toLowerCase().replace('å', 'a') + '@example.com', phone: '070-174 06 05' })),
+      phrases: [['miljo', 'Städa arbetsplatsen'], ['miljo', 'Skyddsräcke saknas'], ['miljo', 'Utrymningsväg blockerad'], ['kontroll', 'Skadad vid leverans'], ['kontroll', 'Ej enligt ritning'], ['fs', 'Ritning stämmer inte med verkligheten'], ['ata', 'Tillkommande arbete enligt beställare']].map(([cat, text]) => ({ cat, text })) }),
+    create: () => { const nr = '37010-' + String(X.issues.length + 1).padStart(3, '0'); if (q.photos[0]) X.pics[nr] = q.photos.map(b => 'data:image/jpeg;base64,' + b); const i = { ...q, nr, by: 'H2_SL', status: OPEN, doneBy: '', approved: '', contacted: '', reply: '', photos: q.photos.length, after: 0, tg: true }; X.issues.push(i); return { issue: { ...i } }; },
+    status: () => { const i = f(q.nr); i.status = q.status; i.doneBy = q.status === OPEN ? '' : i.doneBy || 'H2_SL'; i.approved = q.status === OK ? now() : ''; if (q.status === OPEN) i.contacted = ''; return { issue: { ...i } }; },
+    photo: () => ({ src: [].concat(X.pics[q.nr])[q.n] }),
+    mail: () => { q.nrs.forEach(n => f(n).contacted = 'Mejl ' + now()); return { nrs: q.nrs, contacted: 'Mejl ' + now() }; },
+    called: () => { q.nrs.forEach(n => f(n).contacted = 'Ringt ' + now()); return { nrs: q.nrs, contacted: 'Ringt ' + now() }; }
+  };
+  return new Promise(ok => setTimeout(() => ok(R[a]()), 250));
+}
+if (window.BK_DEMO) demo = true;
+if ('serviceWorker' in navigator && !window.BK_DEMO && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+start();
+}
+</script>
+</body>
+</html>
